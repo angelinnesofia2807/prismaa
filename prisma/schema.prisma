@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Campeonato {
+  id        Int       @id @default(autoincrement())
+  nombre    String
+  fechaInicio DateTime
+  fechaFin   DateTime
+
+  partidos  Partido[]
+}
+
+model Equipo {
+  id     Int      @id @default(autoincrement())
+  nombre String   @unique
+  ciudad String?
+
+  jugadores Jugador[]
+  partidosLocal    Partido[] @relation("EquipoLocal")
+  partidosVisitante Partido[] @relation("EquipoVisitante")
+}
+
+model Jugador {
+  id      Int    @id @default(autoincrement())
+  nombre  String
+  edad    Int
+  equipoId Int
+
+  equipo  Equipo @relation(fields: [equipoId], references: [id])
+}
+
+model Partido {
+  id              Int       @id @default(autoincrement())
+  campeonatoId    Int
+  equipoLocalId   Int
+  equipoVisitanteId Int
+  fecha           DateTime
+  resultado       String?
+
+  campeonato Campeonato @relation(fields: [campeonatoId], references: [id])
+
+  equipoLocal    Equipo @relation("EquipoLocal", fields: [equipoLocalId], references: [id])
+  equipoVisitante Equipo @relation("EquipoVisitante", fields: [equipoVisitanteId], references: [id])
+}
